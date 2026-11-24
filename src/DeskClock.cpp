@@ -20,6 +20,7 @@
 #include "music.hpp"
 #include "weather.hpp"
 #include "rss.hpp"
+#include "binary.hpp"
 
 std::string padtwo(int num) {
     if (num < 10)
@@ -31,8 +32,6 @@ int main(){
     stdio_init_all();
     watchdog_enable(10000, true);
     cyw43_arch_init();
-
-
 
     // Drivers
     COMMS usb;
@@ -48,15 +47,17 @@ int main(){
     Music music(rtc, lcd);
     Weather weather(rtc, lcd);
     Rss rss(rtc, lcd);
+    Binary binary(rtc,lcd);
 
-    std::array<Screen*, 7> screens = {
+    std::array<Screen*, 8> screens = {
         &digital,
         &analog,
         &life,
         &stats,
         &music,
         &weather,
-        &rss
+        &rss,
+        &binary
     };
     
     Screen* screen = nullptr;
@@ -88,6 +89,7 @@ int main(){
             if ((time[3]>6&&time[3]<23)||usb.connected()){lcd.backlight(true);seg.set_brightness(1);}
             else{lcd.backlight(false);seg.set_brightness(0);}
             screen=screens[get_rand_32()%screens.size()];
+            //screen=screens[7];
             if (screen->check()){
                 rand=static_cast<int>(get_rand_32()%7)-3;
                 if (oldscreen!=screen){

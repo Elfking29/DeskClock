@@ -89,7 +89,7 @@ int main(){
         // Display Updates
         time=rtc.get_time();
         if (updisp+rand+30*1000<elapsed||screen==nullptr){
-            if ((time[3]>6&&time[3]<23)||usb.connected()){lcd.backlight(true);seg.set_brightness(1);}
+            if ((time[3]>7&&time[3]<23)||usb.connected()){lcd.backlight(true);seg.set_brightness(1);}
             else{lcd.backlight(false);seg.set_brightness(0);}
             screen=screens[get_rand_32()%screens.size()];
             //screen=screens[8];

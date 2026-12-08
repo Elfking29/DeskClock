@@ -85,9 +85,9 @@ int main(){
         elapsed=time_us_64()/1000;
         watchdog_update();
 
-        // year, mon, mday, hour, min, sec, wday
+        
         // Display Updates
-        time=rtc.get_time();
+        time=rtc.get_time(); // year, mon, mday, hour, min, sec, wday
         if (updisp+rand+30*1000<elapsed||screen==nullptr){
             if ((time[3]>7&&time[3]<23)||usb.connected()){lcd.backlight(true);seg.set_brightness(1);}
             else{lcd.backlight(false);seg.set_brightness(0);}

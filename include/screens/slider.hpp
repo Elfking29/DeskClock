@@ -12,6 +12,7 @@ private:
     
     std::string swday(uint wday);
     std::string smon(uint mon);
+    void suffix(uint mday);
 public:
     Slider(DS1306& rtc, PCF8574& lcd);
 

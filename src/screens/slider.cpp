@@ -16,10 +16,9 @@ void Slider::setup() {
     lcd.create_char(3, {14,0,14,0,31,0,14,0}); // Third
     lcd.create_char(4, {14,0,14,0,14,0,31,0}); // Fourth
 
-    lcd.create_char(5, {16,16,16,16,31,16,16,16}); // Left Pointer
-    
-    lcd.create_char(6, {0,0,0,0,0,0,0,0}); // Blank
-    lcd.create_char(7, {0,0,0,0,0,0,0,0}); // Blank
+    //lcd.create_char(5, {16,16,16,16,31,16,16,16}); // Pointer
+    lcd.create_char(5, {31,31,31,31,28,31,31,31}); // Left Pointer
+    lcd.create_char(6, {31,31,31,31,7,31,31,31}); // Right Pointer
 }
 
 void Slider::disconnect() {}
@@ -31,25 +30,28 @@ void Slider::display() {
     if (ot!=t[5]){
         ot=t[5];
 
-        for (int i=0;i<4;i++){
-            lcd.pos(i,0);
-            lcd.print("\xFF");
-            lcd.pos(i,19);
-            lcd.print("\xFF");
+        for (int i=0;i<3;i++){
+            lcd.pos(i,18);
+            lcd.print("\xFF\xFF");
         }
-        lcd.pos(3,1);
+
+        lcd.pos(3,0);
+        lcd.print("\xFF");
+        lcd.pos(3,19);
         lcd.print("\xFF");
 
-        print_num(1,t[3]*5+t[4]/12,120,t[3]);
-        print_num(7,t[4],60);
-        print_num(13,t[5],60);  
+        print_num(0,t[3]*5+t[4]/12,120,t[3]);
+        print_num(6,t[4],60);
+        print_num(12,t[5],60);  
         
-        lcd.pos(3,5);
+        lcd.pos(3,4);
         lcd.print(swday(t[6]));
-        lcd.pos(3,11);
+        lcd.pos(3,10);
         lcd.print(smon(t[1]));
-        lcd.pos(3,17);
-        lcd.print(padtwo(t[2]));
+        lcd.pos(3,16);
+
+        lcd.lprint(padtwo(t[2])+"@7");
+        suffix(t[2]);
     }
 }
 
@@ -61,13 +63,13 @@ void Slider::print_num(uint pos, uint num, uint max, uint dos){
                 lcd.pos(i/4,pos);
                 lcd.lprint(i/4!=1?"\xFF\xFF":"\xFF@5");          
                 lcd.pos(i/4,pos+3);
-                lcd.print((i/4==1?padtwo(dos!=61?dos:num):"\xFF\xFF")+"\xFF");
+                lcd.lprint(i/4==1?"@6"+padtwo(dos!=61?dos:num):"\xFF\xFF\xFF");
             }
             else{
                 lcd.pos(i/4,pos+1);
-                lcd.lprint("\xFF"); 
+                lcd.print("\xFF"); 
                 lcd.pos(i/4,pos+3);
-                lcd.lprint("\xFF");                       
+                lcd.print("\xFF");                       
             }
         }
 
@@ -127,4 +129,22 @@ std::string Slider::smon(uint mon){
     };
 
     return mon-1 < 12 ? lut[mon-1] : "\xFF\xFF\xFF";
+}
+
+void Slider::suffix(uint mday){
+    if (mday==11||mday==12||mday==13||mday%10==0||mday%10>3){ // -th
+        lcd.create_char(7, {8,28,8,8,4,4,7,5});
+    }
+    else if (mday%10==1){ // -st
+        lcd.create_char(7, {12,16,8,4,26,7,2,2});
+    }
+    else if (mday%10==2){ // -nd
+        lcd.create_char(7, {28,20,20,21,1,7,5,7});
+    }
+    else if (mday%10==3){ // -rd
+        lcd.create_char(7, {24,20,16,17,1,7,5,7});
+    }
+    else{ // Error
+        lcd.create_char(7, {31,31,31,31,31,31,31,31});
+    }
 }
